@@ -4,10 +4,6 @@
     <div class="wrap">
         <h1><img src="icon.png" alt="" width="32" height="32" /><span>ZipConvertCustomerBarCode デモ</span></h1>
         <p class="lead">郵便番号と住所から、日本郵便のカスタマバーコードを作ります。入力内容はブラウザーの中だけで処理し、どこにも送信しません。</p>
-        <p class="badges">
-            <a href="https://www.nuget.org/packages/ZipConvertCustomerBarCode" target="_blank" rel="noopener"><img src="https://img.shields.io/nuget/v/ZipConvertCustomerBarCode" alt="NuGet の最新バージョン" height="20" /></a>
-            <a href="https://github.com/cssho/ZipConvertCustomerBarCode/blob/master/LICENSE" target="_blank" rel="noopener"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT" height="20" /></a>
-        </p>
         <nav class="links">
             <a href="https://github.com/cssho/ZipConvertCustomerBarCode" target="_blank" rel="noopener">GitHub</a>
             <a href="https://www.nuget.org/packages/ZipConvertCustomerBarCode" target="_blank" rel="noopener">NuGet</a>
@@ -17,7 +13,7 @@
 </header>
 
 <main class="wrap">
-    <section class="card">
+    <section class="card input-card">
         <h2>入力</h2>
 
         <div class="samples">
@@ -63,7 +59,7 @@
         }
     </section>
 
-    <section class="card">
+    <section class="card result-card">
         <h2>結果</h2>
         @{
             // 入力のたびに作り直す(BarCode.Create は軽いので、ボタンを押さなくても即時に反映する)
@@ -82,12 +78,30 @@
         else
         {
             <div class="reading">
-                <div class="barcode" role="img" aria-label="カスタマバーコード">@((MarkupString)barcode.ToSvg(Scale))</div>
+                @* 宛名ラベル: 郵便物の宛名面と同じ並び(郵便番号・住所・バーコード) *@
+                <div class="label">
+                    <p class="label-zip">〒@(barcode.ZipCode.Substring(0, 3))-@(barcode.ZipCode.Substring(3))</p>
+                    @if (!string.IsNullOrWhiteSpace(LabelAddress))
+                    {
+                        <p class="label-address">@LabelAddress</p>
+                    }
+                    <div class="barcode">
+                        <div role="img" aria-label="カスタマバーコード">@((MarkupString)barcode.ToSvg(Scale))</div>
+                        <div class="bands" aria-hidden="true">
+                            @for (var i = 0; i < barcode.Symbols.Count; i++)
+                            {
+                                var index = i;
+                                <span class="band @SymbolKinds[i].Kind @(active == i ? "on" : "")" @onmouseenter="() => active = index" @onmouseleave="() => active = null"></span>
+                            }
+                        </div>
+                    </div>
+                </div>
                 <ol class="symbols" aria-label="シンボル列">
                     @for (var i = 0; i < barcode.Symbols.Count; i++)
                     {
+                        var index = i;
                         var kind = SymbolKinds[i];
-                        <li class="symbol @kind.Kind"><span class="visually-hidden">@kind.Label </span>@barcode.Symbols[i]</li>
+                        <li class="symbol @kind.Kind @(active == i ? "on" : "")" @onmouseenter="() => active = index" @onmouseleave="() => active = null"><span class="visually-hidden">@kind.Label </span>@barcode.Symbols[i]</li>
                     }
                 </ol>
                 <ul class="legend">
@@ -132,7 +146,7 @@
         }
     </section>
 
-    <section class="card">
+    <section class="card about-card">
         <h2>このデモについて</h2>
         <ul>
             <li>NuGet パッケージ <code>ZipConvertCustomerBarCode</code> を WebAssembly でそのまま動かしています。</li>
@@ -164,6 +178,12 @@
     private string address = "千葉市稲毛区緑町3丁目30-8　郵便ビル403号";
     private string townAddress = "";
     private string blockAddress = "";
+
+    // カーソルを置いているシンボルの位置(記号とバーを連動して目立たせる)
+    private int? active;
+
+    // 宛名ラベルに出す住所(分けて入力したときは住所A・住所Bをつなげる)
+    private string LabelAddress => split ? (townAddress ?? "") + (blockAddress ?? "") : address ?? "";
 
     private (CustomerBarCode? Code, string? Error) Generate()
     {

@@ -6,8 +6,8 @@
     --muted: #5b6b7c;
     --border: #d5dde6;
     --accent: #1f3a5f;
+    --accent-hover: #2a4c7a;
     --accent-text: #ffffff;
-    --link: #1f5fa8;
     --code-bg: #eef2f6;
     --error: #b42318;
     --warning-bg: #fff7e0;
@@ -26,8 +26,8 @@
         --muted: #9aa8b6;
         --border: #2e3843;
         --accent: #8fb3e0;
+        --accent-hover: #a6c4e8;
         --accent-text: #0f1a27;
-        --link: #8fb8ec;
         --code-bg: #222b35;
         --error: #ff8a80;
         --warning-bg: #3a3018;
@@ -51,12 +51,22 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", Meiryo, system-ui, sans-serif;
     line-height: 1.7;
+    line-break: strict;
+    accent-color: var(--accent);
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
 }
 
 a {
-    color: var(--link);
+    color: var(--accent);
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
 }
 
 code, pre {
@@ -79,7 +89,7 @@ code, pre {
 .site-header h1 {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     margin: 0 0 8px;
     font-size: 1.5rem;
     line-height: 1.3;
@@ -103,7 +113,7 @@ code, pre {
 .badges {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     margin: 0 0 8px;
 }
 
@@ -127,7 +137,7 @@ code, pre {
 
 .card h2 {
     margin: 0 0 12px;
-    font-size: 1.15rem;
+    font-size: 1.125rem;
 }
 
 .card h3 {
@@ -145,18 +155,19 @@ code, pre {
 
 .samples-label {
     color: var(--muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
 }
 
 .sample {
     font: inherit;
     font-size: 0.875rem;
     padding: 4px 12px;
-    border-radius: 999px;
+    border-radius: 6px;
     border: 1px solid var(--border);
     background: var(--code-bg);
     color: var(--text);
     cursor: pointer;
+    transition: border-color 0.12s ease-out;
 }
 
 .sample:hover {
@@ -165,20 +176,20 @@ code, pre {
 
 .field {
     display: block;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .field > span {
     display: block;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     margin-bottom: 4px;
 }
 
 .field input {
     width: 100%;
     font: inherit;
-    padding: 8px 10px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--bg);
@@ -186,19 +197,19 @@ code, pre {
 }
 
 .field input:focus, .sample:focus-visible, .button:focus-visible, .mode input:focus-visible {
-    outline: 2px solid var(--link);
+    outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
 
 .mode {
     border: 0;
     padding: 0;
-    margin: 0 0 14px;
+    margin: 0 0 16px;
 }
 
 .mode legend {
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     margin-bottom: 4px;
 }
 
@@ -218,7 +229,7 @@ code, pre {
 }
 
 .muted {
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     margin-left: 8px;
 }
 
@@ -260,19 +271,33 @@ code, pre {
 
 .button {
     display: inline-block;
-    padding: 6px 14px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
     border-radius: 6px;
     background: var(--accent);
     color: var(--accent-text);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
+    transition: background-color 0.12s ease-out, transform 0.12s ease-out;
+}
+
+.button:hover {
+    background: var(--accent-hover);
+}
+
+.button:active {
+    transform: scale(0.98);
 }
 
 .button.secondary {
     background: transparent;
-    color: var(--link);
-    border: 1px solid var(--border);
+    color: var(--accent);
+    border-color: var(--border);
+}
+
+.button.secondary:hover {
+    background: var(--code-bg);
 }
 
 .details {
@@ -293,65 +318,97 @@ code, pre {
 
 .details code {
     background: var(--code-bg);
-    padding: 1px 6px;
+    padding: 2px 8px;
     border-radius: 4px;
 }
 
-/* シンボル列は区切り(スタート・郵便番号・住所表示番号・チェックデジット・ストップ)ごとにまとめ、まとまりの単位で折り返す */
-.symbol-groups {
-    display: flex;
-    flex-wrap: wrap;
-    /* 見出しが2行のまとまり(チェックデジット)があっても、記号の行をそろえる */
-    align-items: flex-end;
-    gap: 12px 10px;
+/* バーコードとシンボル列をひとまとまりにし、その幅で並べ方を切り替える */
+.reading {
+    container-type: inline-size;
 }
 
-.symbol-group {
-    min-width: 0;
-}
-
-.symbol-group-label {
-    font-size: 0.75rem;
-    color: var(--muted);
-    line-height: 1.3;
-    margin-bottom: 4px;
-    white-space: pre;
-}
-
+/* シンボル列はバーコードと同じ幅を23等分し、記号をそのバーの真下に置く(左右の余白は .barcode の枠と余白に合わせる) */
 .symbols {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(23, 1fr);
     list-style: none;
-    padding: 0;
-    margin: 0;
+    max-width: 862px;
+    margin: 8px auto 0;
+    padding: 0 17px;
 }
 
+/* 1シンボルの幅12のうちバーがあるのは左の10なので、右の 2/12 を空ける */
 .symbol {
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-    font-size: 0.85rem;
-    padding: 1px 6px;
+    font-size: 0.75rem;
+    padding: 2px 0;
     border-radius: 4px;
-    min-width: 2em;
+    min-width: 0;
+    margin-right: 16.667%;
     text-align: center;
 }
 
-.symbol-group.start .symbol { background: var(--start); }
-.symbol-group.zip .symbol { background: var(--zip); }
-.symbol-group.address .symbol { background: var(--address); }
-.symbol-group.check .symbol { background: var(--check); }
+.symbol.start, .legend .start::before { background: var(--start); }
+.symbol.zip, .legend .zip::before { background: var(--zip); }
+.symbol.address, .legend .address::before { background: var(--address); }
+.symbol.check, .legend .check::before { background: var(--check); }
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    list-style: none;
+    max-width: 862px;
+    margin: 8px auto 16px;
+    padding: 0 17px;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend li::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+}
+
+/* 記号が入らない幅では、バーにそろえるのをやめて折り返す */
+@container (max-width: 700px) {
+    .symbols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0;
+    }
+
+    .symbol {
+        min-width: 2em;
+        margin-right: 0;
+        padding: 2px 6px;
+    }
+
+    .legend {
+        padding: 0;
+    }
+}
 
 .code {
     background: var(--code-bg);
     border-radius: 6px;
-    padding: 12px 14px;
+    padding: 12px 16px;
     overflow-x: auto;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     line-height: 1.6;
     margin: 0;
 }
 
-/* 「このデモについて」の箇条書き(シンボル列などのリストには当てない) */
+/* 「このデモについて」の箇条書き(シンボル列・凡例のリストには当てない) */
 .card > ul {
     margin: 0;
     padding-left: 1.25em;
@@ -377,7 +434,7 @@ code, pre {
 
 .footer {
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     padding-bottom: 32px;
 }
 
@@ -388,7 +445,7 @@ code, pre {
     }
 
     .details dd {
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
 
     .muted {

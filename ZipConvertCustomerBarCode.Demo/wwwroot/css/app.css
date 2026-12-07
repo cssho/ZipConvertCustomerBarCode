@@ -16,6 +16,16 @@
     --zip: #d6e6fb;
     --address: #dcf2e1;
     --check: #f8e1c8;
+    /* ヘッダーはアイコンと同じ紺地、宛名ラベルは紙の白。どちらもダークモードで変えない */
+    --navy: #1f3a5f;
+    --navy-text: #ffffff;
+    --navy-muted: #c9d6e6;
+    --paper: #ffffff;
+    --paper-text: #1d2733;
+    --paper-start: #d9dee5;
+    --paper-zip: #d6e6fb;
+    --paper-address: #dcf2e1;
+    --paper-check: #f8e1c8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,15 +84,15 @@ code, pre {
 }
 
 .wrap {
-    max-width: 880px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 0 16px;
 }
 
 .site-header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 24px 0 16px;
+    background: var(--navy);
+    color: var(--navy-text);
+    padding: 24px 0;
     margin-bottom: 24px;
 }
 
@@ -101,30 +111,43 @@ code, pre {
 }
 
 .site-header h1 img {
-    border-radius: 6px;
     flex: none;
 }
 
 .lead {
     margin: 0 0 8px;
-    color: var(--muted);
-}
-
-.badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 8px;
-}
-
-.badges img {
-    display: block;
+    color: var(--navy-muted);
 }
 
 .links {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 16px;
+}
+
+.site-header a {
+    color: var(--navy-text);
+}
+
+.site-header a:focus-visible {
+    outline: 2px solid var(--navy-text);
+    outline-offset: 1px;
+}
+
+/* 広い画面では左に入力、右に結果を並べ、打ちながらバーコードが変わるのを見えるようにする
+   (1180px は、右の列でシンボル列をバーの真下にそろえられる最小の幅) */
+@media (min-width: 1180px) {
+    main.wrap {
+        display: grid;
+        grid-template-columns: 380px minmax(0, 1fr);
+        grid-template-areas: "input result" "about result";
+        column-gap: 24px;
+        align-items: start;
+    }
+
+    .input-card { grid-area: input; }
+    .result-card { grid-area: result; }
+    .about-card { grid-area: about; }
 }
 
 .card {
@@ -245,22 +268,63 @@ code, pre {
     padding: 8px 12px;
 }
 
-/* バーコードは白地に黒(ライブラリの出力のまま)。ダークモードでも白地で表示する */
-.barcode {
-    background: #ffffff;
+/* 宛名ラベル: 郵便物の宛名面のように、郵便番号・住所・バーコードを白い紙の上に並べる。
+   バーコードは白地に黒(ライブラリの出力のまま)なので、ダークモードでも紙は白いままにする */
+.label {
+    background: var(--paper);
+    color: var(--paper-text);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 16px;
-    overflow-x: auto;
+    padding: 24px 16px;
+}
+
+.label p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.label-zip {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 1.125rem;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+}
+
+.label-address {
+    line-height: 1.5;
+}
+
+.barcode {
+    position: relative;
+    max-width: 828px;
+    margin: 24px auto 0;
 }
 
 .barcode svg {
     display: block;
     width: 100%;
-    max-width: 828px;
     height: auto;
-    margin: 0 auto;
 }
+
+/* バーコードに重ねる23等分の帯。選んだ記号のバーの背景に、区切りの色を敷く(乗算なのでバーは黒のまま) */
+.bands {
+    position: absolute;
+    inset: -8px 0;
+    display: grid;
+    grid-template-columns: repeat(23, 1fr);
+}
+
+.band {
+    margin-right: 16.667%;
+    border-radius: 4px;
+    mix-blend-mode: multiply;
+    transition: background-color 0.12s ease-out;
+}
+
+.band.on.start { background: var(--paper-start); }
+.band.on.zip { background: var(--paper-zip); }
+.band.on.address { background: var(--paper-address); }
+.band.on.check { background: var(--paper-check); }
 
 .downloads {
     display: flex;
@@ -346,6 +410,12 @@ code, pre {
     min-width: 0;
     margin-right: 16.667%;
     text-align: center;
+    cursor: default;
+}
+
+.symbol.on {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
 }
 
 .symbol.start, .legend .start::before { background: var(--start); }
